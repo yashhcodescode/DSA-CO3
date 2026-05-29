@@ -1,0 +1,120 @@
+import java.util.*;
+
+class Edge implements Comparable<Edge> {
+    int src, dest, weight;
+
+    Edge(int src, int dest, int weight) {
+        this.src = src;
+        this.dest = dest;
+        this.weight = weight;
+    }
+
+    public int compareTo(Edge other) {
+        return this.weight - other.weight;
+    }
+}
+
+class UnionFind {
+    int[] parent;
+    int[] rank;
+
+    UnionFind(int n) {
+        parent = new int[n];
+        rank = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            parent[i] = i;
+            rank[i] = 0;
+        }
+    }
+
+    int find(int x) {
+        if (parent[x] != x)
+            parent[x] = find(parent[x]); // Path Compression
+
+        return parent[x];
+    }
+
+    boolean union(int x, int y) {
+        int rootX = find(x);
+        int rootY = find(y);
+
+        if (rootX == rootY)
+            return false;
+
+        if (rank[rootX] < rank[rootY]) {
+            parent[rootX] = rootY;
+        } else if (rank[rootX] > rank[rootY]) {
+            parent[rootY] = rootX;
+        } else {
+            parent[rootY] = rootX;
+            rank[rootX]++;
+        }
+
+        return true;
+    }
+}
+
+public class project3 {
+
+    public static void main(String[] args) {
+
+        /*
+         Vertices:
+         0 = C (Central Hub)
+         1 = N
+         2 = S
+         3 = E
+         4 = W
+         5 = P
+         6 = Q
+        */
+
+        List<Edge> edges = new ArrayList<>();
+
+        edges.add(new Edge(3, 2, 4));   // E-S
+        edges.add(new Edge(0, 3, 5));   // C-E
+        edges.add(new Edge(1, 4, 6));   // N-W
+        edges.add(new Edge(0, 6, 7));   // C-Q
+        edges.add(new Edge(5, 3, 8));   // P-E
+        edges.add(new Edge(5, 1, 9));   // P-N
+        edges.add(new Edge(6, 4, 9));   // Q-W
+        edges.add(new Edge(0, 2, 10));  // C-S
+        edges.add(new Edge(1, 0, 11));  // N-C
+        edges.add(new Edge(0, 4, 12));  // C-W
+        edges.add(new Edge(6, 5, 13));  // Q-P
+        edges.add(new Edge(1, 3, 14));  // N-E
+
+        Collections.sort(edges);
+
+        UnionFind uf = new UnionFind(7);
+
+        List<Edge> mst = new ArrayList<>();
+        int totalCost = 0;
+
+        for (Edge e : edges) {
+
+            if (uf.union(e.src, e.dest)) {
+                mst.add(e);
+                totalCost += e.weight;
+            }
+
+            if (mst.size() == 6)
+                break;
+        }
+
+        System.out.println("Selected MST Edges:");
+
+        for (Edge e : mst) {
+            System.out.println(
+                e.src + " - " +
+                e.dest + " : " +
+                e.weight
+            );
+        }
+
+        System.out.println("\nTotal MST Cost = "
+                           + totalCost
+                           + " crore");
+    }
+}
